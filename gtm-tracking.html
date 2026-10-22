@@ -47,7 +47,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 <p><strong>End-to-end flow</strong></p>
 <ol>
 <li>A visitor lands on a property page (e.g. <a href="https://www.vilamouraworld.com/real-estate/the-uncommon/">The Uncommon</a>), often from an ad with <code>gclid</code>, <code>fbclid</code> or UTMs in the URL.</li>
-<li>GTM stores those parameters and appends them to the CloudPage iframe URL.</li>
+<li>The site's attribution script (built by the web developer) stores those parameters and appends them to the CloudPage iframe URL.</li>
 <li>The visitor submits the form. SFMC saves the lead, including the attribution fields.</li>
 <li>The CloudPage shows its thank-you message and sends <code>sfmc_form_submit</code> to the parent page.</li>
 <li>The GTM listener pushes it to the <code>dataLayer</code>, and the conversion tags fire.</li>
@@ -55,7 +55,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 <p>Click IDs travel into the iframe with the URL; the conversion comes back out only through the postMessage.</p>
 <figure class="flow"><svg viewBox="0 0 760 270" role="img" aria-label="How a lead conversion travels from the iframe to the ad platforms" font-size="12.5">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
-<rect x="8" y="10" width="744" height="104" rx="10" fill="var(--band)"/><text x="22" y="30" fill="var(--muted)" font-weight="600" font-size="11.5">vilamouraworld.com (GTM)</text>
+<rect x="8" y="10" width="744" height="104" rx="10" fill="var(--band)"/><text x="22" y="30" fill="var(--muted)" font-weight="600" font-size="11.5">vilamouraworld.com (site script + GTM)</text>
 <rect x="8" y="150" width="744" height="104" rx="10" fill="var(--band)"/><text x="22" y="170" fill="var(--muted)" font-weight="600" font-size="11.5">Salesforce CloudPage (iframe)</text>
 <g fill="none" stroke="var(--muted)" stroke-width="1.3">
 <path d="M170 72H214" marker-end="url(#ar)"/><path d="M290 96V178" marker-end="url(#ar)"/>
@@ -67,7 +67,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 <rect x="600" y="48" width="140" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
 <g fill="var(--ink)" text-anchor="middle">
 <text x="95" y="68">Visitor lands</text><text x="95" y="85">from an ad</text>
-<text x="290" y="68">GTM saves click IDs,</text><text x="290" y="85">adds them to iframe</text>
+<text x="290" y="68">Site script saves IDs,</text><text x="290" y="85">adds them to iframe</text>
 <text x="290" y="198">Form submitted,</text><text x="290" y="215">lead saved in SFMC</text>
 <text x="486" y="198">Thank-you shown,</text><text x="486" y="215">postMessage sent</text>
 <text x="486" y="68">Listener pushes</text><text x="486" y="85">sfmc_form_submit</text>
@@ -117,8 +117,8 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 </tr>
 </tbody>
 </table></div>
-<p><strong>Parameters GTM will append to the iframe URL:</strong> <code>gclid</code>, <code>gbraid</code>, <code>wbraid</code>, <code>fbclid</code>, <code>li_fat_id</code>, <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>utm_content</code>, <code>utm_term</code>, <code>page_url</code>, <code>landing_page</code>, <code>referrer</code>. They are stored across pages and visits, so they arrive even when the form is on a different page from the landing page. The Salesforce agency stores these on the Lead.</p>
-<p><strong>From the web developer:</strong> stable iframe embeds on every form page and popup, redirects that keep the landing URL's query string, and a staging page for testing. Their checklist is in the separate Web Developer spec. CookieYes stays with you (see Consent below).</p>
+<p><strong>Parameters the site's attribution script appends to the iframe URL:</strong> <code>gclid</code>, <code>gbraid</code>, <code>wbraid</code>, <code>fbclid</code>, <code>li_fat_id</code>, <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>utm_content</code>, <code>utm_term</code>, <code>page_url</code>, <code>landing_page</code>, <code>referrer</code>. They are stored across pages and visits, so they arrive even when the form is on a different page from the landing page. The Salesforce agency stores these on the Lead.</p>
+<p><strong>From the web developer:</strong> the attribution script that stores click IDs and UTMs and adds them to every iframe, stable iframe embeds on every form page and popup, redirects that keep the landing URL's query string, and a staging page for testing. Their checklist is in the separate Web Developer spec. CookieYes stays with you (see Consent below).</p>
 <h2 id="gtm-build">GTM build</h2>
 <p>Container <code>GTM-MHW35BK</code>. Build in a new workspace named "SFMC form tracking" and leave it unpublished until go-live.</p>
 <h3 id="tag-1-sfmc-postmessage-listener">Tag 1: SFMC postMessage listener</h3>
@@ -144,87 +144,15 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 })();
 &lt;/script&gt;
 </code></pre>
-<h3 id="tag-2-attribution-forwarding-to-the-iframe">Tag 2: attribution forwarding to the iframe</h3>
-<p>Custom HTML, triggers <strong>DOM Ready – All Pages</strong> and <strong>CookieYes consent update</strong> (<code>cookie_consent_update</code>), with <code>ad_storage</code> as an additional consent requirement. Stores click IDs and UTMs for 30 days in localStorage (<code>vw_attr</code>) and appends them to every SFMC iframe, including ones inside Elementor popups. If localStorage is empty, it falls back on the gclid in Google's <code>_gcl_aw</code> cookie and the fbclid in Meta's <code>_fbc</code> cookie.</p>
-<pre><code class="language-html">&lt;script&gt;
-(function(){
-  var KEYS = ['gclid','gbraid','wbraid','fbclid','li_fat_id','utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
-  var TTL = 30*864e5, p = new URLSearchParams(location.search), store = {};
-  function ck(n){ var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
-  try { store = JSON.parse(localStorage.getItem('vw_attr') || '{}'); } catch(e) {}
-  // Expire after 30 days without a new tagged visit
-  if (store.ts &amp;&amp; Date.now() - store.ts &gt; TTL) { store = {}; try { localStorage.removeItem('vw_attr'); } catch(e) {} }
-  // New ad click or tagged visit: replace what is stored and restart the 30 days
-  if (KEYS.some(function(k){ return p.get(k); })) {
-    var ref = '';
-    try { if (document.referrer &amp;&amp; new URL(document.referrer).hostname !== location.hostname) ref = document.referrer; } catch(e) {}
-    store = { ts: Date.now(), landing_page: location.origin + location.pathname, referrer: ref };
-    KEYS.forEach(function(k){ if (p.get(k)) store[k] = p.get(k); });
-    try { localStorage.setItem('vw_attr', JSON.stringify(store)); } catch(e) {}
-  }
-  // Fallback: click IDs kept by the Google and Meta tags (_gcl_aw = GCL.&lt;ts&gt;.&lt;gclid&gt;, _fbc = fb.1.&lt;ts&gt;.&lt;fbclid&gt;)
-  var send = Object.assign({}, store);
-  if (!send.gclid) { var g = ck('_gcl_aw'); if (g) send.gclid = g.split('.').slice(2).join('.'); }
-  if (!send.fbclid) { var f = ck('_fbc'); if (f) send.fbclid = f.split('.').slice(3).join('.'); }
-  function tag(){
-    document.querySelectorAll('iframe[src*=&quot;sfmc-content.com&quot;], iframe[data-src*=&quot;sfmc-content.com&quot;]').forEach(function(fr){
-      if (fr.dataset.vwAttr) return;
-      var attr = fr.getAttribute('src') ? 'src' : 'data-src';
-      var u = new URL(fr.getAttribute(attr), location.href);
-      KEYS.concat(['landing_page','referrer']).forEach(function(k){ if (send[k]) u.searchParams.set(k, send[k]); });
-      u.searchParams.set('page_url', location.origin + location.pathname);
-      fr.dataset.vwAttr = '1';
-      fr.setAttribute(attr, u.toString());
-    });
-  }
-  tag();
-  // Catch every iframe added later: Elementor popups, tabs, lazy-loaded sections
-  if (window.MutationObserver) new MutationObserver(tag).observe(document.body, { childList: true, subtree: true });
-})();
-&lt;/script&gt;
-</code></pre>
-<h3 id="multi-page-journeys">Multi-page journeys</h3>
-<p>The script runs on every page, so parameters captured on the landing page reach the form on any later page, in the same visit or a return visit within 30 days.</p>
-<div class="tbl"><table>
-<thead>
-<tr>
-<th>Step</th>
-<th>Page</th>
-<th>What happens</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td><code>/real-estate/?gclid=…&amp;utm_source=google</code></td>
-<td>Click IDs, UTMs, <code>landing_page</code> and external <code>referrer</code> saved to localStorage</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>/real-estate/the-uncommon/</code> (no parameters)</td>
-<td>Stored values appended to the SFMC iframe, plus <code>page_url</code></td>
-</tr>
-<tr>
-<td>3</td>
-<td>Form submitted</td>
-<td>SFMC saves all values on the Lead</td>
-</tr>
-</tbody>
-</table></div>
-<p>A later visit with new parameters replaces the stored set (last paid click). A visit without parameters keeps it.</p>
-<p><strong>Consent gap:</strong> if the tag only runs after cookie consent and the visitor accepts on page 2, the page 1 parameters are lost. With Consent Mode v2, enable <strong>URL passthrough</strong> in the Google tag so <code>gclid</code> and friends are carried through internal links until consent, then captured by this script. Confirm the approach with the client's privacy lead.</p>
-<h3 id="tag-3-clear-stored-attribution-when-consent-is-withdrawn">Tag 3: clear stored attribution when consent is withdrawn</h3>
-<p>Custom HTML, trigger <strong>CookieYes consent update</strong> with the condition <code>{{CJS – ads consent}}</code> equals <code>false</code>. No consent requirement, so it can always clean up.</p>
-<pre><code class="language-html">&lt;script&gt;
-  try { localStorage.removeItem('vw_attr'); } catch(e) {}
-&lt;/script&gt;
-</code></pre>
-<p>Variable <strong>CJS – ads consent</strong> (Custom JavaScript):</p>
-<pre><code class="language-javascript">function(){
-  var m = document.cookie.match(/(?:^|; )cookieyes-consent=([^;]+)/);
-  return !!(m &amp;&amp; /advertisement:yes/.test(decodeURIComponent(m[1])));
-}
-</code></pre>
+<h3 id="attribution-script-owned-by-the-web-developer">Attribution script (owned by the web developer)</h3>
+<p>Saving click IDs and UTMs to localStorage (<code>vw_attr</code>, 30 days) and adding them to every Salesforce iframe is done by a script in the site's theme, built by the web developer. It runs before GTM and isn't blocked by ad blockers, so UTMs still reach Salesforce for visitors who block GTM. The full script and its rules are in the Web Developer spec.</p>
+<p>What stays with you:</p>
+<ul>
+<li class="task"><input type="checkbox">Turn on URL passthrough in the CookieYes GTM template (see Consent), so <code>gclid</code> survives until consent is given on a later page.</li>
+<li class="task"><input type="checkbox">Declare <code>vw_attr</code> in CookieYes (see CookieYes setup).</li>
+<li class="task"><input type="checkbox">Own the rules: parameter list, 30-day window, consent category. Changes go to the web developer as a spec update.</li>
+<li class="task"><input type="checkbox">Verify the script in QA (multi-page journey test below).</li>
+</ul>
 <h3 id="variables">Variables</h3>
 <div class="tbl"><table>
 <thead>
@@ -269,7 +197,6 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 </table></div>
 <h3 id="trigger">Trigger</h3>
 <p><strong>CE – sfmc_form_submit</strong>: Custom Event, event name <code>sfmc_form_submit</code>, all custom events.</p>
-<p>Stored values last 30 days from the last tagged visit; a new visit with click IDs or UTMs replaces them and restarts the 30 days. Google Ads and Meta keep their own (longer) attribution windows through their cookies, which is why the <code>_gcl_aw</code>/<code>_fbc</code> fallback stays in place.</p>
 <h2 id="platform-tags">Platform tags</h2>
 <p>Every conversion tag fires on <strong>CE – sfmc_form_submit</strong> and passes <code>lead_id</code> for deduplication.</p>
 <div class="tbl"><table>
@@ -341,7 +268,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 <td>None</td>
 </tr>
 <tr>
-<td>Attribution forwarding (Tag 2)</td>
+<td>Attribution script (web developer, in the theme)</td>
 <td>Advertisement</td>
 <td><code>ad_storage</code></td>
 </tr>
@@ -367,7 +294,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 </tr>
 </tbody>
 </table></div>
-<p>In the CookieYes GTM template, turn on <strong>Pass ad click information through URLs</strong> (URL passthrough). Tag 2 should fire on page load and again on the CookieYes consent update event, so click IDs are captured when consent is given on a later page. Tags without a Google consent mode (Meta, LinkedIn, the Custom HTML tags) must have <strong>Require additional consent</strong> set, or they fire before consent.</p>
+<p>In the CookieYes GTM template, turn on <strong>Pass ad click information through URLs</strong> (URL passthrough), so click IDs are still in the URL when a visitor accepts cookies on a later page and the web developer's script can capture them. Tags without a Google consent mode (Meta, LinkedIn, the Custom HTML tags) must have <strong>Require additional consent</strong> set, or they fire before consent.</p>
 <p><strong>CookieYes setup (owned by the GTM &amp; tracking manager)</strong></p>
 <ul>
 <li class="task"><input type="checkbox">In the CookieYes GTM template, keep Consent Mode v2 on and turn on <strong>Pass ad click information through URLs</strong>.</li>

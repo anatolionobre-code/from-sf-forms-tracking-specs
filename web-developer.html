@@ -41,9 +41,9 @@ li.task input{margin-right:8px;accent-color:var(--accent);transform:translateY(1
 .card:hover{border-color:var(--c)}.card .r{font-size:12.5px;font-weight:600;color:var(--c)}.card h3{margin:6px 0 6px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:14.5px}
 .home{max-width:980px;margin:0 auto;padding:36px 16px 80px}
 footer{color:var(--muted);font-size:13px;margin-top:48px}
-:root{--accent:#2f7d4f;--accent-soft:color-mix(in srgb,#2f7d4f 13%,var(--card))}</style></head><body><header class="top"><div class="in"><a class="brand" href="index.html">Vilamoura · Form tracking</a><nav class="nav"><a class="" href="salesforce.html">Salesforce manager</a><a class="on" href="web-developer.html">Web developer</a><a class="" href="gtm-tracking.html">Agency GTM &amp; tracking manager</a></nav></div></header><div class="wrap"><aside class="toc"><b>On this page</b><a href="#context-and-who-does-what">Context and who does what</a><a href="#iframe-embed-standard">Iframe embed standard</a><a href="#site-settings">Site settings</a><a href="#legacy-elementor-forms">Legacy Elementor forms</a><a href="#staging-and-go-live">Staging and go-live</a></aside><article><span class="role">Web developer</span><h1>Web Developer Spec</h1><div class="meta">Vilamoura World · Salesforce form conversion tracking · Updated 22 Oct 2026</div><h2 id="context-and-who-does-what">Context and who does what</h2>
-<p>The website needs a few settings kept stable so that lead conversions from the Salesforce form can be tracked. You don't write any tracking code; that lives in Google Tag Manager.</p>
-<p>The contact forms on vilamouraworld.com are an iframe from Salesforce Marketing Cloud (<code>pub.sfmc-content.com</code>). GTM adds ad click IDs to that iframe's URL and listens for a message the form sends after a successful submit. Both depend on how the iframe is embedded and on the site's redirects and security settings.</p>
+:root{--accent:#2f7d4f;--accent-soft:color-mix(in srgb,#2f7d4f 13%,var(--card))}</style></head><body><header class="top"><div class="in"><a class="brand" href="index.html">Vilamoura · Form tracking</a><nav class="nav"><a class="" href="salesforce.html">Salesforce manager</a><a class="on" href="web-developer.html">Web developer</a><a class="" href="gtm-tracking.html">Agency GTM &amp; tracking manager</a></nav></div></header><div class="wrap"><aside class="toc"><b>On this page</b><a href="#context-and-who-does-what">Context and who does what</a><a href="#iframe-embed-standard">Iframe embed standard</a><a href="#attribution-script">Attribution script</a><a href="#site-settings">Site settings</a><a href="#legacy-elementor-forms">Legacy Elementor forms</a><a href="#staging-and-go-live">Staging and go-live</a></aside><article><span class="role">Web developer</span><h1>Web Developer Spec</h1><div class="meta">Vilamoura World · Salesforce form conversion tracking · Updated 22 Oct 2026</div><h2 id="context-and-who-does-what">Context and who does what</h2>
+<p>You own the part of tracking that lives in the website itself: a small attribution script that saves ad click IDs and UTMs and passes them into every Salesforce form, plus the iframe embeds and site settings it depends on. Conversion tags stay in Google Tag Manager with the GTM &amp; tracking manager.</p>
+<p>The contact forms on vilamouraworld.com are an iframe from Salesforce Marketing Cloud (<code>pub.sfmc-content.com</code>). Your script adds the visitor's click IDs and UTMs to that iframe's URL so Salesforce saves them with the lead; GTM separately listens for the message the form sends after a successful submit. Running the script in the theme, not in GTM, means it isn't blocked by ad blockers and can add the parameters before the iframe loads.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -58,7 +58,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 </tr>
 <tr>
 <td><strong>Web developer (you)</strong></td>
-<td>Iframe embeds, redirects, security headers, staging page</td>
+<td>Attribution script (localStorage → iframe), iframe embeds, redirects, security headers, staging page</td>
 </tr>
 <tr>
 <td>Agency GTM &amp; tracking manager</td>
@@ -76,9 +76,9 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 </code></pre>
 <p><strong>Rules</strong></p>
 <ul>
-<li>Use the CloudPage URL in a normal <code>src</code> attribute. If a lazy-load plugin rewrites it to <code>data-src</code>, tell the GTM &amp; tracking manager; the script supports it, but it must be consistent.</li>
+<li>Use the CloudPage URL in a normal <code>src</code> attribute. If a lazy-load plugin rewrites it to <code>data-src</code>, the attribution script below supports it, but keep it consistent across pages.</li>
 <li>Keep a <code>source</code> parameter on every embed, with a unique value per property and language. Agree the values with the Salesforce manager.</li>
-<li>Don't add the iframe through a script that rebuilds it after load (it would drop the parameters GTM adds).</li>
+<li>Don't add the iframe through a script that rebuilds it after load (it would drop the parameters the attribution script adds).</li>
 <li>Don't add <code>sandbox</code> to the iframe; it would block the success message.</li>
 <li>Use the same embed on the English and <code>/pt-pt/</code> pages.</li>
 </ul>
@@ -113,14 +113,129 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 </tr>
 </tbody>
 </table></div>
+<h2 id="attribution-script">Attribution script</h2>
+<p>The script saves ad parameters from the page a visitor lands on and adds them to every Salesforce iframe on every later page, so a visitor who clicks an ad, lands on <code>/real-estate/</code> and submits the form on The Uncommon still arrives in Salesforce with their source.</p>
+<p><strong>Rules (set by the GTM &amp; tracking manager; changes come as spec updates)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameters saved</td>
+<td><code>gclid</code>, <code>gbraid</code>, <code>wbraid</code>, <code>fbclid</code>, <code>li_fat_id</code>, <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>utm_content</code>, <code>utm_term</code></td>
+</tr>
+<tr>
+<td>Also added to the iframe</td>
+<td><code>landing_page</code> (first page of the ad visit), <code>referrer</code> (outside site only), <code>page_url</code> (page the form is on)</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>localStorage key <code>vw_attr</code> on <code>www.vilamouraworld.com</code></td>
+</tr>
+<tr>
+<td>Lifetime</td>
+<td>30 days from the last ad visit; a new visit with any of the parameters replaces all stored values and restarts the 30 days</td>
+</tr>
+<tr>
+<td>Consent</td>
+<td>Store and pass values only with CookieYes <strong>Advertisement</strong> consent; delete <code>vw_attr</code> when that consent is withdrawn</td>
+</tr>
+<tr>
+<td>Fallback</td>
+<td>If nothing is stored, use the gclid in Google's <code>_gcl_aw</code> cookie and the fbclid in Meta's <code>_fbc</code> cookie</td>
+</tr>
+<tr>
+<td>Which iframes</td>
+<td>Every iframe whose <code>src</code> or <code>data-src</code> contains <code>sfmc-content.com</code>, including ones added later (Elementor popups, tabs, lazy sections)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where to put it</strong></p>
+<ul>
+<li>Add it to the <code>&lt;head&gt;</code> of every page, EN and <code>/pt-pt/</code>, as early as possible and before any form iframe, e.g. a child-theme <code>wp_head</code> hook with priority 1, or a code-snippets plugin set to "site-wide header".</li>
+<li>Not in GTM, and not deferred or delayed by an optimisation plugin (WP Rocket, LiteSpeed, Perfmatters and similar: exclude it).</li>
+<li>Keep it as one inline script; no external file, so caching can't serve an old version.</li>
+</ul>
+<pre><code class="language-html">&lt;script&gt;
+/* Vilamoura – ad attribution for Salesforce form iframes (owner: web developer, rules: GTM &amp; tracking manager) */
+(function(){
+  var KEYS = ['gclid','gbraid','wbraid','fbclid','li_fat_id','utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  var STORE = 'vw_attr', TTL = 30*864e5, p = new URLSearchParams(location.search);
+
+  function adsConsent(){
+    try { if (typeof getCkyConsent === 'function') return !!getCkyConsent().categories.advertisement; } catch(e) {}
+    var m = document.cookie.match(/(?:^|; )cookieyes-consent=([^;]+)/);
+    return !!(m &amp;&amp; /advertisement:yes/.test(decodeURIComponent(m[1])));
+  }
+  function cookie(n){ var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+  function read(){
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || '{}');
+      if (s.ts &amp;&amp; Date.now() - s.ts &gt; TTL) { localStorage.removeItem(STORE); return {}; }
+      return s;
+    } catch(e) { return {}; }
+  }
+  // Save this page's ad parameters (only with Advertisement consent)
+  function capture(){
+    if (!adsConsent() || !KEYS.some(function(k){ return p.get(k); })) return;
+    var ref = '';
+    try { if (document.referrer &amp;&amp; new URL(document.referrer).hostname !== location.hostname) ref = document.referrer; } catch(e) {}
+    var s = { ts: Date.now(), landing_page: location.origin + location.pathname, referrer: ref };
+    KEYS.forEach(function(k){ if (p.get(k)) s[k] = p.get(k); });
+    try { localStorage.setItem(STORE, JSON.stringify(s)); } catch(e) {}
+  }
+  // Values to add to the iframe
+  function values(){
+    if (!adsConsent()) return {};
+    var v = read();
+    if (!v.gclid) { var g = cookie('_gcl_aw'); if (g) v.gclid = g.split('.').slice(2).join('.'); }
+    if (!v.fbclid) { var f = cookie('_fbc'); if (f) v.fbclid = f.split('.').slice(3).join('.'); }
+    return v;
+  }
+  function tag(force){
+    var v = values();
+    document.querySelectorAll('iframe[src*=&quot;sfmc-content.com&quot;], iframe[data-src*=&quot;sfmc-content.com&quot;]').forEach(function(fr){
+      if (fr.dataset.vwAttr &amp;&amp; !force) return;
+      var attr = fr.getAttribute('src') ? 'src' : 'data-src';
+      var u = new URL(fr.getAttribute(attr), location.href);
+      KEYS.concat(['landing_page','referrer']).forEach(function(k){ if (v[k]) u.searchParams.set(k, v[k]); else u.searchParams.delete(k); });
+      u.searchParams.set('page_url', location.origin + location.pathname);
+      var next = u.toString();
+      fr.dataset.vwAttr = '1';
+      if (fr.getAttribute(attr) !== next) fr.setAttribute(attr, next);
+    });
+  }
+
+  capture();
+  // Tag iframes as soon as the parser inserts them, and any added later
+  new MutationObserver(function(){ tag(false); }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', function(){ tag(false); });
+  // Consent given or withdrawn in the CookieYes banner
+  document.addEventListener('cookieyes_consent_update', function(){
+    if (adsConsent()) { capture(); } else { try { localStorage.removeItem(STORE); } catch(e) {} }
+    tag(true);
+  });
+})();
+&lt;/script&gt;
+</code></pre>
+<p><strong>Notes</strong></p>
+<ul>
+<li>When a visitor changes consent, iframes already on the page are updated once, which reloads the form. Visitors normally answer the banner before typing, so this is rare.</li>
+<li>Leave <code>getCkyConsent</code> and the <code>cookieyes-consent</code> cookie as they are; both come from the CookieYes plugin.</li>
+<li>Send the GTM &amp; tracking manager a message whenever this script changes, since they verify it in QA.</li>
+</ul>
 <h2 id="site-settings">Site settings</h2>
 <ul>
 <li class="task"><input type="checkbox"><strong>GTM on every page.</strong> Container <code>GTM-MHW35BK</code> loads on all pages, EN and <code>/pt-pt/</code>, including the <code>/real-estate/</code> hub and every property page, in the <code>&lt;head&gt;</code> and the <code>&lt;noscript&gt;</code> after <code>&lt;body&gt;</code>.</li>
 <li class="task"><input type="checkbox"><strong>One origin.</strong> All traffic ends on <code>https://www.vilamouraworld.com</code>: <code>http://</code> and the non-<code>www</code> domain redirect there with a single 301. The tracking stores data per exact domain, so a visit split across <code>www</code> and non-<code>www</code> loses it.</li>
-<li class="task"><input type="checkbox"><strong>Ad parameters reach the page once.</strong> GTM saves <code>gclid</code>, <code>fbclid</code>, UTMs and the other ad parameters to localStorage on the first page a visitor lands on, keeps them for 30 days (unless a newer ad visit replaces them) and adds them to every Salesforce iframe on every later page. You don't need to pass parameters between pages. The only requirement is that the landing URL still has them when the page loads: a server redirect (http→https, non-www→www, trailing slash, WPML language, old URLs) runs before any script, so if it drops the query string there is nothing to save. Test: open <code>http://vilamouraworld.com/real-estate?gclid=TEST&amp;utm_source=test</code> and confirm the final URL still has both.</li>
+<li class="task"><input type="checkbox"><strong>Redirects keep query parameters.</strong> Your attribution script can only save what is in the URL when the page loads. A server redirect (http→https, non-www→www, trailing slash, WPML language, old URLs) runs before any script, so if it drops the query string there is nothing to save. Test: open <code>http://vilamouraworld.com/real-estate?gclid=TEST&amp;utm_source=test</code> and confirm the final URL still has both.</li>
 <li class="task"><input type="checkbox"><strong>Security headers.</strong> If the site sends a <code>Content-Security-Policy</code>, it must allow <code>frame-src https://*.sfmc-content.com</code> and the Google, Meta and LinkedIn tag domains. No <code>X-Frame-Options</code> change is needed (that only affects the CloudPage side).</li>
 <li class="task"><input type="checkbox"><strong>jQuery and Elementor popups.</strong> Keep jQuery loading on pages with form popups (Elementor popups depend on it). Don't delay or defer jQuery with an optimisation plugin on those pages.</li>
-<li class="task"><input type="checkbox"><strong>Caching and optimisation.</strong> Page caching is fine. Exclude GTM and the CookieYes script from "delay JavaScript" / "load on interaction" settings, or conversions on fast submits will be missed.</li>
+<li class="task"><input type="checkbox"><strong>Caching and optimisation.</strong> Page caching is fine. Exclude the attribution script, GTM and the CookieYes script from "delay JavaScript" / "load on interaction" settings, or conversions on fast submits will be missed.</li>
 </ul>
 <h2 id="legacy-elementor-forms">Legacy Elementor forms</h2>
 <p>The old Elementor forms were replaced by the Salesforce iframe. GTM still has triggers for them, which will be paused at go-live.</p>
@@ -131,7 +246,7 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 <h2 id="staging-and-go-live">Staging and go-live</h2>
 <p><strong>Sequence</strong></p>
 <ol>
-<li>Send the form inventory and confirm the site settings above.</li>
+<li>Send the form inventory, add the attribution script on staging, and confirm the site settings above.</li>
 <li>When the Salesforce manager shares a test CloudPage URL, embed it on a staging or hidden test page (<code>noindex</code>, GTM loaded) and send the link to the GTM &amp; tracking manager.</li>
 <li>After QA passes, all three roles agree a go-live day. On that day, update any embed URLs the Salesforce manager has changed; the GTM container is published the same day.</li>
 </ol>
@@ -142,4 +257,8 @@ footer{color:var(--muted);font-size:13px;margin-top:48px}
 <li class="task"><input type="checkbox">GTM loads on the hub, every property page and the PT pages.</li>
 <li class="task"><input type="checkbox">No Content-Security-Policy errors for <code>sfmc-content.com</code> in the browser console.</li>
 <li class="task"><input type="checkbox">Staging page delivered with the test CloudPage.</li>
+<li class="task"><input type="checkbox">Attribution script is in the \<head> of every page, before the iframes, and not delayed by any optimisation plugin.</li>
+<li class="task"><input type="checkbox">With Advertisement consent: landing on /real-estate/?gclid=TEST789&amp;utm_source=test, then opening The Uncommon, shows gclid, utm_source, landing_page and page_url in the iframe src, and vw_attr in localStorage.</li>
+<li class="task"><input type="checkbox">Without Advertisement consent: nothing is stored and only page_url is added. Withdrawing consent deletes vw_attr.</li>
+<li class="task"><input type="checkbox">Forms inside Elementor popups get the parameters when the popup opens.</li>
 </ul><footer>Prepared by Codedesign. Questions go to the agency GTM &amp; tracking manager.</footer></article></div><script>document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';b.onclick=function(){var t=p.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}).catch(function(){b.textContent='Select & copy'})};p.appendChild(b)});</script></body></html>
