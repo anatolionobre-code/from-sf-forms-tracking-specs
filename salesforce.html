@@ -1,0 +1,327 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Salesforce Manager Spec – Vilamoura form tracking</title>
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--muted:#6b6a65;--line:#e3e1db;--band:#efede8;--code:#f2f0eb;--accent:#0b6bcb;--accent-soft:#e6f0fb}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe7;--muted:#a3a19b;--line:#33322f;--band:#24241f;--code:#262622;--accent-soft:#1c2a3a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+.top{border-bottom:1px solid var(--line);background:var(--card)}
+.top .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+.nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px}
+.nav a.on{color:var(--ink);background:var(--band);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}.toc{position:static!important}}
+.toc{position:sticky;top:20px;align-self:start;font-size:14px}
+.toc b{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--ink);border-color:var(--accent)}
+.role{display:inline-block;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+h1{font-size:34px;line-height:1.2;margin:12px 0 6px;letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:14px;margin-bottom:28px}
+article{min-width:0}
+article h2{font-size:23px;margin:44px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+article h3{font-size:18px;margin:30px 0 8px}
+article p,article li{max-width:76ch}
+code{font:13.5px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;max-width:100%}
+pre code{background:none;padding:0;overflow-wrap:normal;white-space:pre}
+.copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--band);font-weight:600}
+li.task{list-style:none;margin-left:-1.3em}
+li.task input{margin-right:8px;accent-color:var(--accent);transform:translateY(1px)}
+.flow{margin:20px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.flow svg{width:100%;height:auto;display:block}.flow figcaption{color:var(--muted);font-size:13.5px;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:24px 0}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:18px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--c)}.card .r{font-size:12.5px;font-weight:600;color:var(--c)}.card h3{margin:6px 0 6px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:14.5px}
+.home{max-width:980px;margin:0 auto;padding:36px 16px 80px}
+footer{color:var(--muted);font-size:13px;margin-top:48px}
+:root{--accent:#0b6bcb;--accent-soft:color-mix(in srgb,#0b6bcb 13%,var(--card))}</style></head><body><header class="top"><div class="in"><a class="brand" href="index.html">Vilamoura · Form tracking</a><nav class="nav"><a class="on" href="salesforce.html">Salesforce manager</a><a class="" href="web-developer.html">Web developer</a><a class="" href="gtm-tracking.html">Agency GTM &amp; tracking manager</a></nav></div></header><div class="wrap"><aside class="toc"><b>On this page</b><a href="#context">Context</a><a href="#scope">Scope</a><a href="#requirement-1-postmessage-on-successful-submit">Requirement 1: postMessage on successful submit</a><a href="#requirement-2-click-ids-and-utms-as-hidden-fields">Requirement 2: click IDs and UTMs as hidden fields</a><a href="#requirement-3-hashed-email">Requirement 3: hashed email</a><a href="#testing-and-acceptance">Testing and acceptance</a><a href="#open-questions-and-next-steps">Open questions and next steps</a></aside><article><span class="role">Salesforce manager</span><h1>Salesforce Manager Spec</h1><div class="meta">Vilamoura World · Salesforce form conversion tracking · Updated 22 Oct 2026</div><h2 id="context">Context</h2>
+<p>We need three small additions to the SFMC CloudPage form so that Vilamoura World can measure leads in GA4, Google Ads and Meta again. The form, its fields and the Data Extension logic stay as they are.</p>
+<p>The contact forms on vilamouraworld.com now load as an iframe from the CloudPage (<code>pub.sfmc-content.com</code>). Google Tag Manager on the parent site cannot see inside a cross-domain iframe, so form submissions are no longer tracked as conversions. Ad platforms then optimise without lead data.</p>
+<p>What we need from the Salesforce agency:</p>
+<ol>
+<li><strong>Notify the parent page</strong> with a <code>postMessage</code> when a submission is saved successfully.</li>
+<li><strong>Store ad click IDs and UTMs</strong> passed in the iframe URL as hidden fields, in the Data Extension and on the Salesforce Lead.</li>
+<li><strong>Include a SHA-256 hashed email</strong> in that message, for Google enhanced conversions and Meta advanced matching.</li>
+</ol>
+<p>Everything on the website side is handled by others: the <strong>web developer</strong> keeps the iframe embeds and site settings in order, and the <strong>agency GTM &amp; tracking manager</strong> builds GTM and the ad platform conversions. Each has a separate spec. Your contact point for testing is the GTM &amp; tracking manager.</p>
+<h2 id="scope">Scope</h2>
+<p>In scope is the CloudPage <code>https://mch9fcgtf4trpjntqh8v9zrcmbmm.pub.sfmc-content.com/5dzyk2iqbeb</code>, plus any other CloudPage embedded on vilamouraworld.com (English and <code>/pt-pt/</code>).</p>
+<p>The same page is reused across property pages and popups, told apart by the <code>source</code> URL parameter:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Property page</th>
+<th><code>source</code> value (examples seen)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Uncommon</td>
+<td><code>vilamouraWorldTheUncommon</code></td>
+</tr>
+<tr>
+<td>Terracota</td>
+<td><code>vilamouraWorldterracota</code></td>
+</tr>
+<tr>
+<td>Other properties (Springs, Botanica, Natura Village, Nobilus, Zestia, Mouragolfe, Rivus, Twenty One, Els Club Estates)</td>
+<td>To be confirmed by the Salesforce agency</td>
+</tr>
+</tbody>
+</table></div>
+<p>Please send us the full list of CloudPage URLs and <code>source</code> values in use, so the website side can map every form.</p>
+<h2 id="requirement-1-postmessage-on-successful-submit">Requirement 1: postMessage on successful submit</h2>
+<p>When the thank-you message is shown inside the iframe, the CloudPage must send one message to the parent window. This message is the conversion signal for every ad platform.</p>
+<p><strong>Rules</strong></p>
+<ul>
+<li>Fire only after the record is confirmed saved to the Data Extension / Salesforce. Never on button click or failed validation.</li>
+<li>Fire once per submission. A page refresh on the thank-you state must not send it again.</li>
+<li>Target origin must be <code>https://www.vilamouraworld.com</code>, never <code>*</code>.</li>
+<li>Do not send plain-text personal data (name, email, phone).</li>
+</ul>
+<p><strong>Payload</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Always <code>sfmc_form_submit</code></td>
+</tr>
+<tr>
+<td><code>form_source</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>Value of the <code>source</code> URL parameter</td>
+</tr>
+<tr>
+<td><code>form_id</code></td>
+<td>string</td>
+<td>Yes</td>
+<td>CloudPage or form identifier, e.g. <code>5dzyk2iqbeb</code></td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td>string</td>
+<td>If available</td>
+<td><code>en</code> or <code>pt</code></td>
+</tr>
+<tr>
+<td><code>lead_id</code></td>
+<td>string</td>
+<td>If available</td>
+<td>Data Extension row or Salesforce Lead ID (no PII)</td>
+</tr>
+<tr>
+<td><code>em</code></td>
+<td>string</td>
+<td>Yes (see Requirement 3)</td>
+<td>SHA-256 hash of the email</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>If the thank-you state is rendered server-side (AMPscript after POST)</strong></p>
+<pre><code class="language-html">%%[ IF @saveSuccess == 'true' THEN ]%%
+&lt;script&gt;
+  window.parent.postMessage({
+    event: 'sfmc_form_submit',
+    form_source: '%%=v(@source)=%%',
+    form_id: '5dzyk2iqbeb',
+    language: '%%=v(@language)=%%',
+    lead_id: '%%=v(@leadId)=%%',
+    em: '%%=v(@emailHash)=%%'
+  }, 'https://www.vilamouraworld.com');
+&lt;/script&gt;
+%%[ ENDIF ]%%
+</code></pre>
+<p><strong>If the thank-you message is shown by JavaScript after an async submit</strong></p>
+<pre><code class="language-javascript">// inside the success callback, after the server confirms the save
+window.parent.postMessage({
+  event: 'sfmc_form_submit',
+  form_source: sourceParam,
+  form_id: '5dzyk2iqbeb',
+  language: lang,
+  lead_id: response.leadId,
+  em: emailHash
+}, 'https://www.vilamouraworld.com');
+</code></pre>
+<p>Variable names are placeholders; please adapt them to the existing page code.</p>
+<h2 id="requirement-2-click-ids-and-utms-as-hidden-fields">Requirement 2: click IDs and UTMs as hidden fields</h2>
+<p>The website will append attribution parameters to the iframe URL. The CloudPage must read them, keep them through the submit, and save them with the lead. This lets campaign results be matched to leads and sales in Salesforce later.</p>
+<p>Visitors often land on one page (e.g. the <code>/real-estate/</code> hub) and submit the form on another. The website stores the parameters from the landing page for up to 30 days and passes them to the iframe on whichever page the form is submitted, so the CloudPage always receives them in its own URL. No session handling is needed on the SFMC side.</p>
+<p>Example iframe URL after the website adds parameters:</p>
+<p><code>…/5dzyk2iqbeb?source=vilamouraWorldTheUncommon&amp;gclid=Cj0K…&amp;utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=uncommon_search</code></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>URL parameter</th>
+<th>Suggested field name</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gclid</code></td>
+<td>GCLID</td>
+<td>Google Ads click ID</td>
+</tr>
+<tr>
+<td><code>gbraid</code></td>
+<td>GBRAID</td>
+<td>Google Ads, iOS app/web</td>
+</tr>
+<tr>
+<td><code>wbraid</code></td>
+<td>WBRAID</td>
+<td>Google Ads, iOS web</td>
+</tr>
+<tr>
+<td><code>fbclid</code></td>
+<td>FBCLID</td>
+<td>Meta click ID</td>
+</tr>
+<tr>
+<td><code>li_fat_id</code></td>
+<td>LI_FAT_ID</td>
+<td>LinkedIn click ID, if used</td>
+</tr>
+<tr>
+<td><code>utm_source</code></td>
+<td>UTM_Source</td>
+<td></td>
+</tr>
+<tr>
+<td><code>utm_medium</code></td>
+<td>UTM_Medium</td>
+<td></td>
+</tr>
+<tr>
+<td><code>utm_campaign</code></td>
+<td>UTM_Campaign</td>
+<td></td>
+</tr>
+<tr>
+<td><code>utm_content</code></td>
+<td>UTM_Content</td>
+<td></td>
+</tr>
+<tr>
+<td><code>utm_term</code></td>
+<td>UTM_Term</td>
+<td></td>
+</tr>
+<tr>
+<td><code>page_url</code></td>
+<td>Page_URL</td>
+<td>Parent page the form was submitted on</td>
+</tr>
+<tr>
+<td>landing_page</td>
+<td>Landing_Page</td>
+<td>First page of the visit from the ad, e.g. /real-estate/</td>
+</tr>
+<tr>
+<td>referrer</td>
+<td>Referrer</td>
+<td>Site the visitor came from, e.g. google.com (URL-encoded)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What to do</strong></p>
+<ol>
+<li>Read each parameter from the CloudPage URL (e.g. <code>QueryParameter()</code> / <code>RequestParameter()</code> in AMPscript).</li>
+<li>Add each as a hidden input so it survives the POST.</li>
+<li>Add matching text fields (255 characters, nullable) to the Data Extension.</li>
+<li>Map them to matching fields on the Salesforce Lead, and ideally carry them to the Contact/Opportunity on conversion.</li>
+<li>Leave fields empty when a parameter is missing; never store placeholder values.</li>
+</ol>
+<p>All values must be HTML-escaped when written into the page.</p>
+<h2 id="requirement-3-hashed-email">Requirement 3: hashed email</h2>
+<p>The <code>em</code> field lets Google Ads and Meta match a conversion to a signed-in user without receiving the raw email. It noticeably improves conversion measurement, especially on iOS and Safari.</p>
+<p><strong>Format</strong></p>
+<ol>
+<li>Trim leading and trailing spaces.</li>
+<li>Convert to lowercase.</li>
+<li>Hash with SHA-256.</li>
+<li>Output as a 64-character lowercase hex string.</li>
+</ol>
+<p>Example: <code>John.Doe@Example.com</code> becomes <code>john.doe@example.com</code> before hashing.</p>
+<p><strong>AMPscript example</strong></p>
+<pre><code class="language-text">%%[
+  SET @emailClean = Lowercase(Trim(RequestParameter('email')))
+  SET @emailHash  = Lowercase(SHA256(@emailClean, 'UTF-8'))
+]%%
+</code></pre>
+<p><strong>Optional:</strong> a hashed phone number (<code>ph</code>) in the same payload further improves matching. It must be in E.164 format without the <code>+</code> before hashing (e.g. <code>351912345678</code>).</p>
+<p>If hashing cannot be delivered in the first release, please ship Requirements 1 and 2 without <code>em</code> and add it later.</p>
+<h2 id="testing-and-acceptance">Testing and acceptance</h2>
+<p>Please build the changes on a test CloudPage first and send the URL to the agency GTM &amp; tracking manager. The web developer embeds it on a staging page, and the GTM &amp; tracking manager verifies it in GTM Preview before go-live.</p>
+<p><strong>Self-check before handover</strong></p>
+<ul>
+<li class="task"><input type="checkbox">Open the browser console on the parent page, add <code>window.addEventListener('message', e =&gt; console.log(e.origin, e.data))</code>, submit a test lead and confirm exactly one message appears.</li>
+<li class="task"><input type="checkbox">A failed validation (e.g. empty email) sends no message.</li>
+<li class="task"><input type="checkbox">Refreshing the thank-you state sends no second message.</li>
+<li class="task"><input type="checkbox"><code>em</code> is 64 lowercase hex characters and matches an online SHA-256 of the normalised test email.</li>
+<li class="task"><input type="checkbox">Test URL with <code>?gclid=TEST123&amp;utm_source=test</code> saves both values to the Data Extension and the Lead.</li>
+<li class="task"><input type="checkbox">No plain-text name, email or phone appears in the message.</li>
+</ul>
+<p><strong>Acceptance criteria</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversion message</td>
+<td>One <code>sfmc_form_submit</code> per saved lead, on EN and PT pages</td>
+</tr>
+<tr>
+<td>Attribution fields</td>
+<td>Populated on the Lead for tagged test URLs</td>
+</tr>
+<tr>
+<td>Hashed email</td>
+<td>Accepted by Google Ads and Meta test tools</td>
+</tr>
+<tr>
+<td>No regressions</td>
+<td>Form, journeys and confirmation emails work as before</td>
+</tr>
+</tbody>
+</table></div>
+<p>Test leads should use an agreed test email (e.g. containing <code>+tracking-test</code>) so they can be excluded from sales follow-up.</p>
+<h2 id="open-questions-and-next-steps">Open questions and next steps</h2>
+<p><strong>Questions for the Salesforce agency</strong></p>
+<ul>
+<li class="task"><input type="checkbox">Full list of CloudPage URLs and <code>source</code> values embedded on vilamouraworld.com.</li>
+<li class="task"><input type="checkbox">Is the thank-you message rendered by AMPscript after a POST, or by JavaScript after an async call?</li>
+<li class="task"><input type="checkbox">Does the form write to Sales Cloud Leads directly, or only to a Data Extension synced later?</li>
+<li class="task"><input type="checkbox">Is a consent/marketing opt-in field captured, and where is it stored?</li>
+<li class="task"><input type="checkbox">Target date for the test CloudPage and for go-live.</li>
+</ul>
+<p><strong>Sequence</strong></p>
+<ol>
+<li>Salesforce agency confirms the questions above.</li>
+<li>Salesforce agency builds on a test CloudPage.</li>
+<li>Web developer embeds the test CloudPage on a staging page; GTM &amp; tracking manager verifies it.</li>
+<li>All three agree a go-live time; the Salesforce manager publishes the CloudPage and the GTM &amp; tracking manager publishes the GTM container on the same day.</li>
+<li>Joint check of live conversions 48 hours after go-live.</li>
+</ol><footer>Prepared by Codedesign. Questions go to the agency GTM &amp; tracking manager.</footer></article></div><script>document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';b.onclick=function(){var t=p.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}).catch(function(){b.textContent='Select & copy'})};p.appendChild(b)});</script></body></html>

@@ -1,0 +1,450 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>GTM &amp; Tracking Manager Spec – Vilamoura form tracking</title>
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--muted:#6b6a65;--line:#e3e1db;--band:#efede8;--code:#f2f0eb;--accent:#0b6bcb;--accent-soft:#e6f0fb}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe7;--muted:#a3a19b;--line:#33322f;--band:#24241f;--code:#262622;--accent-soft:#1c2a3a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+.top{border-bottom:1px solid var(--line);background:var(--card)}
+.top .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+.nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px}
+.nav a.on{color:var(--ink);background:var(--band);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}.toc{position:static!important}}
+.toc{position:sticky;top:20px;align-self:start;font-size:14px}
+.toc b{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--ink);border-color:var(--accent)}
+.role{display:inline-block;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+h1{font-size:34px;line-height:1.2;margin:12px 0 6px;letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:14px;margin-bottom:28px}
+article{min-width:0}
+article h2{font-size:23px;margin:44px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+article h3{font-size:18px;margin:30px 0 8px}
+article p,article li{max-width:76ch}
+code{font:13.5px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;max-width:100%}
+pre code{background:none;padding:0;overflow-wrap:normal;white-space:pre}
+.copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--band);font-weight:600}
+li.task{list-style:none;margin-left:-1.3em}
+li.task input{margin-right:8px;accent-color:var(--accent);transform:translateY(1px)}
+.flow{margin:20px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.flow svg{width:100%;height:auto;display:block}.flow figcaption{color:var(--muted);font-size:13.5px;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:24px 0}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:18px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--c)}.card .r{font-size:12.5px;font-weight:600;color:var(--c)}.card h3{margin:6px 0 6px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:14.5px}
+.home{max-width:980px;margin:0 auto;padding:36px 16px 80px}
+footer{color:var(--muted);font-size:13px;margin-top:48px}
+:root{--accent:#b4541a;--accent-soft:color-mix(in srgb,#b4541a 13%,var(--card))}</style></head><body><header class="top"><div class="in"><a class="brand" href="index.html">Vilamoura · Form tracking</a><nav class="nav"><a class="" href="salesforce.html">Salesforce manager</a><a class="" href="web-developer.html">Web developer</a><a class="on" href="gtm-tracking.html">Agency GTM &amp; tracking manager</a></nav></div></header><div class="wrap"><aside class="toc"><b>On this page</b><a href="#context-and-how-it-works">Context and how it works</a><a href="#dependencies-and-data-contract">Dependencies and data contract</a><a href="#gtm-build">GTM build</a><a href="#platform-tags">Platform tags</a><a href="#legacy-elementor-tracking-cleanup">Legacy Elementor tracking cleanup</a><a href="#qa-and-acceptance">QA and acceptance</a><a href="#reporting-next-steps-and-open-questions">Reporting, next steps and open questions</a></aside><article><span class="role">Agency GTM &amp; tracking manager</span><h1>GTM &amp; Tracking Manager Spec</h1><div class="meta">Vilamoura World · Salesforce form conversion tracking · Updated 22 Oct 2026</div><h2 id="context-and-how-it-works">Context and how it works</h2>
+<p>Lead conversions on vilamouraworld.com will be tracked from a <code>postMessage</code> sent by the Salesforce Marketing Cloud (SFMC) CloudPage form, which runs inside an iframe. GTM listens for that message and fires GA4, Google Ads, Meta and any other ad pixels.</p>
+<p>The forms moved from Elementor to an SFMC CloudPage iframe (<code>pub.sfmc-content.com</code>). GTM cannot read events inside a cross-domain iframe, so the old Elementor form triggers no longer fire. The client has decided to keep the iframe.</p>
+<p><strong>End-to-end flow</strong></p>
+<ol>
+<li>A visitor lands on a property page (e.g. <a href="https://www.vilamouraworld.com/real-estate/the-uncommon/">The Uncommon</a>), often from an ad with <code>gclid</code>, <code>fbclid</code> or UTMs in the URL.</li>
+<li>GTM stores those parameters and appends them to the CloudPage iframe URL.</li>
+<li>The visitor submits the form. SFMC saves the lead, including the attribution fields.</li>
+<li>The CloudPage shows its thank-you message and sends <code>sfmc_form_submit</code> to the parent page.</li>
+<li>The GTM listener pushes it to the <code>dataLayer</code>, and the conversion tags fire.</li>
+</ol>
+<p>Click IDs travel into the iframe with the URL; the conversion comes back out only through the postMessage.</p>
+<figure class="flow"><svg viewBox="0 0 760 270" role="img" aria-label="How a lead conversion travels from the iframe to the ad platforms" font-size="12.5">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<rect x="8" y="10" width="744" height="104" rx="10" fill="var(--band)"/><text x="22" y="30" fill="var(--muted)" font-weight="600" font-size="11.5">vilamouraworld.com (GTM)</text>
+<rect x="8" y="150" width="744" height="104" rx="10" fill="var(--band)"/><text x="22" y="170" fill="var(--muted)" font-weight="600" font-size="11.5">Salesforce CloudPage (iframe)</text>
+<g fill="none" stroke="var(--muted)" stroke-width="1.3">
+<path d="M170 72H214" marker-end="url(#ar)"/><path d="M290 96V178" marker-end="url(#ar)"/>
+<path d="M366 202H410" marker-end="url(#ar)"/><path d="M486 178V96" marker-end="url(#ar)"/><path d="M562 72H600" marker-end="url(#ar)"/></g>
+<g fill="var(--card)" stroke="var(--line)" stroke-width="1.2">
+<rect x="20" y="48" width="150" height="48" rx="8"/><rect x="214" y="48" width="152" height="48" rx="8"/>
+<rect x="214" y="178" width="152" height="48" rx="8"/><rect x="410" y="178" width="152" height="48" rx="8"/>
+<rect x="410" y="48" width="152" height="48" rx="8"/></g>
+<rect x="600" y="48" width="140" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+<g fill="var(--ink)" text-anchor="middle">
+<text x="95" y="68">Visitor lands</text><text x="95" y="85">from an ad</text>
+<text x="290" y="68">GTM saves click IDs,</text><text x="290" y="85">adds them to iframe</text>
+<text x="290" y="198">Form submitted,</text><text x="290" y="215">lead saved in SFMC</text>
+<text x="486" y="198">Thank-you shown,</text><text x="486" y="215">postMessage sent</text>
+<text x="486" y="68">Listener pushes</text><text x="486" y="85">sfmc_form_submit</text>
+<text x="670" y="68" font-weight="600">Conversions fire</text><text x="670" y="85" font-weight="600">GA4 · Ads · Meta</text></g>
+<g fill="var(--muted)" font-size="11.5"><text x="298" y="140">URL parameters</text><text x="494" y="140">message to parent</text></g>
+</svg><figcaption>Click IDs travel into the iframe in its URL; the conversion comes back out only through the postMessage.</figcaption></figure><h2 id="dependencies-and-data-contract">Dependencies and data contract</h2>
+<p>The GTM work can be built now, but it only goes live after the Salesforce agency ships its CloudPage changes. Both sides publish on the same agreed day.</p>
+<p><strong>Message the CloudPage will send</strong> (to origin <code>https://www.vilamouraworld.com</code>, once per saved lead):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event</code></td>
+<td><code>sfmc_form_submit</code></td>
+<td>Trigger name</td>
+</tr>
+<tr>
+<td><code>form_source</code></td>
+<td><code>vilamouraWorldTheUncommon</code></td>
+<td>Property / form breakdown in reports</td>
+</tr>
+<tr>
+<td><code>form_id</code></td>
+<td><code>5dzyk2iqbeb</code></td>
+<td>Which CloudPage</td>
+</tr>
+<tr>
+<td><code>language</code></td>
+<td><code>en</code></td>
+<td>Market breakdown</td>
+</tr>
+<tr>
+<td><code>lead_id</code></td>
+<td>Salesforce ID, no PII</td>
+<td>Deduplication (<code>transaction_id</code>, Meta <code>event_id</code>)</td>
+</tr>
+<tr>
+<td><code>em</code></td>
+<td>64-char SHA-256 hex</td>
+<td>Google enhanced conversions, Meta advanced matching</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Parameters GTM will append to the iframe URL:</strong> <code>gclid</code>, <code>gbraid</code>, <code>wbraid</code>, <code>fbclid</code>, <code>li_fat_id</code>, <code>utm_source</code>, <code>utm_medium</code>, <code>utm_campaign</code>, <code>utm_content</code>, <code>utm_term</code>, <code>page_url</code>, <code>landing_page</code>, <code>referrer</code>. They are stored across pages and visits, so they arrive even when the form is on a different page from the landing page. The Salesforce agency stores these on the Lead.</p>
+<p><strong>From the web developer:</strong> stable iframe embeds on every form page and popup, redirects that keep the landing URL's query string, and a staging page for testing. Their checklist is in the separate Web Developer spec. CookieYes stays with you (see Consent below).</p>
+<h2 id="gtm-build">GTM build</h2>
+<p>Container <code>GTM-MHW35BK</code>. Build in a new workspace named "SFMC form tracking" and leave it unpublished until go-live.</p>
+<h3 id="tag-1-sfmc-postmessage-listener">Tag 1: SFMC postMessage listener</h3>
+<p>Custom HTML, trigger <strong>Initialization – All Pages</strong>.</p>
+<pre><code class="language-html">&lt;script&gt;
+(function(){
+  if (window.__sfmcListener) return; window.__sfmcListener = true;
+  window.dataLayer = window.dataLayer || [];
+  window.addEventListener('message', function(e){
+    if (!/\.sfmc-content\.com$/.test(new URL(e.origin).hostname)) return;
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch(x) { return; } }
+    if (!d || d.event !== 'sfmc_form_submit') return;
+    window.dataLayer.push({
+      event: 'sfmc_form_submit',
+      form_source: d.form_source || '',
+      form_id: d.form_id || '',
+      form_language: d.language || '',
+      lead_id: d.lead_id || '',
+      user_email_sha256: d.em || ''
+    });
+  });
+})();
+&lt;/script&gt;
+</code></pre>
+<h3 id="tag-2-attribution-forwarding-to-the-iframe">Tag 2: attribution forwarding to the iframe</h3>
+<p>Custom HTML, triggers <strong>DOM Ready – All Pages</strong> and <strong>CookieYes consent update</strong> (<code>cookie_consent_update</code>), with <code>ad_storage</code> as an additional consent requirement. Stores click IDs and UTMs for 30 days in localStorage (<code>vw_attr</code>) and appends them to every SFMC iframe, including ones inside Elementor popups. If localStorage is empty, it falls back on the gclid in Google's <code>_gcl_aw</code> cookie and the fbclid in Meta's <code>_fbc</code> cookie.</p>
+<pre><code class="language-html">&lt;script&gt;
+(function(){
+  var KEYS = ['gclid','gbraid','wbraid','fbclid','li_fat_id','utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  var TTL = 30*864e5, p = new URLSearchParams(location.search), store = {};
+  function ck(n){ var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; }
+  try { store = JSON.parse(localStorage.getItem('vw_attr') || '{}'); } catch(e) {}
+  // Expire after 30 days without a new tagged visit
+  if (store.ts &amp;&amp; Date.now() - store.ts &gt; TTL) { store = {}; try { localStorage.removeItem('vw_attr'); } catch(e) {} }
+  // New ad click or tagged visit: replace what is stored and restart the 30 days
+  if (KEYS.some(function(k){ return p.get(k); })) {
+    var ref = '';
+    try { if (document.referrer &amp;&amp; new URL(document.referrer).hostname !== location.hostname) ref = document.referrer; } catch(e) {}
+    store = { ts: Date.now(), landing_page: location.origin + location.pathname, referrer: ref };
+    KEYS.forEach(function(k){ if (p.get(k)) store[k] = p.get(k); });
+    try { localStorage.setItem('vw_attr', JSON.stringify(store)); } catch(e) {}
+  }
+  // Fallback: click IDs kept by the Google and Meta tags (_gcl_aw = GCL.&lt;ts&gt;.&lt;gclid&gt;, _fbc = fb.1.&lt;ts&gt;.&lt;fbclid&gt;)
+  var send = Object.assign({}, store);
+  if (!send.gclid) { var g = ck('_gcl_aw'); if (g) send.gclid = g.split('.').slice(2).join('.'); }
+  if (!send.fbclid) { var f = ck('_fbc'); if (f) send.fbclid = f.split('.').slice(3).join('.'); }
+  function tag(){
+    document.querySelectorAll('iframe[src*=&quot;sfmc-content.com&quot;], iframe[data-src*=&quot;sfmc-content.com&quot;]').forEach(function(fr){
+      if (fr.dataset.vwAttr) return;
+      var attr = fr.getAttribute('src') ? 'src' : 'data-src';
+      var u = new URL(fr.getAttribute(attr), location.href);
+      KEYS.concat(['landing_page','referrer']).forEach(function(k){ if (send[k]) u.searchParams.set(k, send[k]); });
+      u.searchParams.set('page_url', location.origin + location.pathname);
+      fr.dataset.vwAttr = '1';
+      fr.setAttribute(attr, u.toString());
+    });
+  }
+  tag();
+  // Catch every iframe added later: Elementor popups, tabs, lazy-loaded sections
+  if (window.MutationObserver) new MutationObserver(tag).observe(document.body, { childList: true, subtree: true });
+})();
+&lt;/script&gt;
+</code></pre>
+<h3 id="multi-page-journeys">Multi-page journeys</h3>
+<p>The script runs on every page, so parameters captured on the landing page reach the form on any later page, in the same visit or a return visit within 30 days.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Page</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>/real-estate/?gclid=…&amp;utm_source=google</code></td>
+<td>Click IDs, UTMs, <code>landing_page</code> and external <code>referrer</code> saved to localStorage</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>/real-estate/the-uncommon/</code> (no parameters)</td>
+<td>Stored values appended to the SFMC iframe, plus <code>page_url</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Form submitted</td>
+<td>SFMC saves all values on the Lead</td>
+</tr>
+</tbody>
+</table></div>
+<p>A later visit with new parameters replaces the stored set (last paid click). A visit without parameters keeps it.</p>
+<p><strong>Consent gap:</strong> if the tag only runs after cookie consent and the visitor accepts on page 2, the page 1 parameters are lost. With Consent Mode v2, enable <strong>URL passthrough</strong> in the Google tag so <code>gclid</code> and friends are carried through internal links until consent, then captured by this script. Confirm the approach with the client's privacy lead.</p>
+<h3 id="tag-3-clear-stored-attribution-when-consent-is-withdrawn">Tag 3: clear stored attribution when consent is withdrawn</h3>
+<p>Custom HTML, trigger <strong>CookieYes consent update</strong> with the condition <code>{{CJS – ads consent}}</code> equals <code>false</code>. No consent requirement, so it can always clean up.</p>
+<pre><code class="language-html">&lt;script&gt;
+  try { localStorage.removeItem('vw_attr'); } catch(e) {}
+&lt;/script&gt;
+</code></pre>
+<p>Variable <strong>CJS – ads consent</strong> (Custom JavaScript):</p>
+<pre><code class="language-javascript">function(){
+  var m = document.cookie.match(/(?:^|; )cookieyes-consent=([^;]+)/);
+  return !!(m &amp;&amp; /advertisement:yes/.test(decodeURIComponent(m[1])));
+}
+</code></pre>
+<h3 id="variables">Variables</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DLV – form_source</td>
+<td>Data Layer Variable</td>
+<td><code>form_source</code></td>
+</tr>
+<tr>
+<td>DLV – form_id</td>
+<td>Data Layer Variable</td>
+<td><code>form_id</code></td>
+</tr>
+<tr>
+<td>DLV – form_language</td>
+<td>Data Layer Variable</td>
+<td><code>form_language</code></td>
+</tr>
+<tr>
+<td>DLV – lead_id</td>
+<td>Data Layer Variable</td>
+<td><code>lead_id</code></td>
+</tr>
+<tr>
+<td>DLV – user_email_sha256</td>
+<td>Data Layer Variable</td>
+<td><code>user_email_sha256</code></td>
+</tr>
+<tr>
+<td>UPD – SFMC lead</td>
+<td>User-Provided Data</td>
+<td>Manual, Email = <code>{{DLV – user_email_sha256}}</code> (already hashed)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="trigger">Trigger</h3>
+<p><strong>CE – sfmc_form_submit</strong>: Custom Event, event name <code>sfmc_form_submit</code>, all custom events.</p>
+<p>Stored values last 30 days from the last tagged visit; a new visit with click IDs or UTMs replaces them and restarts the 30 days. Google Ads and Meta keep their own (longer) attribution windows through their cookies, which is why the <code>_gcl_aw</code>/<code>_fbc</code> fallback stays in place.</p>
+<h2 id="platform-tags">Platform tags</h2>
+<p>Every conversion tag fires on <strong>CE – sfmc_form_submit</strong> and passes <code>lead_id</code> for deduplication.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Tag</th>
+<th>Key settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GA4</td>
+<td>GA4 Event <code>generate_lead</code></td>
+<td>Params: <code>form_source</code>, <code>form_id</code>, <code>form_language</code>, <code>lead_id</code></td>
+</tr>
+<tr>
+<td>Google Ads</td>
+<td>Google Ads Conversion Tracking</td>
+<td>New conversion action "Lead – SFMC form"; Transaction ID = <code>{{DLV – lead_id}}</code>; Include user-provided data = <code>{{UPD – SFMC lead}}</code></td>
+</tr>
+<tr>
+<td>Meta</td>
+<td>Pixel <code>Lead</code> (template or Custom HTML)</td>
+<td><code>content_name</code> = <code>form_source</code>; <code>eventID</code> = <code>lead_id</code>; advanced matching <code>em</code> = hashed email</td>
+</tr>
+<tr>
+<td>LinkedIn (to be confirmed)</td>
+<td>Insight Tag conversion</td>
+<td><code>lintrk('track', {conversion_id: &lt;ID&gt;})</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>GA4</strong></p>
+<ul>
+<li>Mark <code>generate_lead</code> as a key event in the GA4 property.</li>
+<li>Register event-scoped custom dimensions for <code>form_source</code>, <code>form_id</code> and <code>form_language</code>.</li>
+</ul>
+<p><strong>Google Ads</strong></p>
+<ul>
+<li>Create the conversion action as category "Submit lead form", count <strong>One</strong>, and set it as <strong>Primary</strong>.</li>
+<li>Set the old Elementor-based conversion action to <strong>Secondary</strong>, don't delete it, so history stays.</li>
+<li>Turn on enhanced conversions for leads in the Google Ads account (tag method: Google Tag Manager).</li>
+<li>Keep the Conversion Linker tag firing on all pages.</li>
+</ul>
+<p><strong>Meta</strong></p>
+<p>The Meta pixel is loaded through GTM. Create the Lead tag as Custom HTML on the SFMC trigger, and under Tag Sequencing set the existing Meta base pixel tag to fire before it:</p>
+<pre><code class="language-html">&lt;script&gt;
+  var em = {{DLV – user_email_sha256}};
+  fbq('init', 'PIXEL_ID', em ? { em: em } : {});
+  fbq('track', 'Lead', { content_name: {{DLV – form_source}} }, { eventID: {{DLV – lead_id}} });
+&lt;/script&gt;
+</code></pre>
+<p>The <code>eventID</code> makes a later Conversions API (server-side) setup deduplicate against the browser event.</p>
+<p><strong>Consent</strong></p>
+<p>CookieYes is the site's consent tool. Its GTM template sets Google Consent Mode v2, and every new tag uses GTM's built-in consent checks:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>CookieYes category</th>
+<th>Consent required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SFMC listener (Tag 1)</td>
+<td>None, it stores nothing</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Attribution forwarding (Tag 2)</td>
+<td>Advertisement</td>
+<td><code>ad_storage</code></td>
+</tr>
+<tr>
+<td>GA4 <code>generate_lead</code></td>
+<td>Analytics</td>
+<td><code>analytics_storage</code></td>
+</tr>
+<tr>
+<td>Google Ads conversion</td>
+<td>Advertisement</td>
+<td><code>ad_storage</code>, <code>ad_user_data</code></td>
+</tr>
+<tr>
+<td>Meta Lead</td>
+<td>Advertisement</td>
+<td><code>ad_storage</code>, <code>ad_user_data</code></td>
+</tr>
+<tr>
+<td>LinkedIn conversion</td>
+<td>Advertisement</td>
+<td><code>ad_storage</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>In the CookieYes GTM template, turn on <strong>Pass ad click information through URLs</strong> (URL passthrough). Tag 2 should fire on page load and again on the CookieYes consent update event, so click IDs are captured when consent is given on a later page. Tags without a Google consent mode (Meta, LinkedIn, the Custom HTML tags) must have <strong>Require additional consent</strong> set, or they fire before consent.</p>
+<p><strong>CookieYes setup (owned by the GTM &amp; tracking manager)</strong></p>
+<ul>
+<li class="task"><input type="checkbox">In the CookieYes GTM template, keep Consent Mode v2 on and turn on <strong>Pass ad click information through URLs</strong>.</li>
+<li class="task"><input type="checkbox">Check the category mapping: Analytics → <code>analytics_storage</code>; Advertisement → <code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>.</li>
+<li class="task"><input type="checkbox">In the CookieYes dashboard, declare <code>vw_attr</code> under <strong>Advertisement</strong>: type localStorage, duration 30 days, purpose "Stores ad click and campaign source so leads can be attributed to the campaign that brought them", with the Portuguese translation. The scanner only finds cookies, so this must be added by hand.</li>
+<li class="task"><input type="checkbox">Confirm the Meta, LinkedIn and Google cookies (<code>_fbp</code>, <code>_fbc</code>, <code>_gcl_aw</code>, <code>li_*</code>, <code>_ga*</code>) are listed in the right categories.</li>
+<li class="task"><input type="checkbox">Re-run the CookieYes scan 48 hours after go-live and categorise anything under "Uncategorised".</li>
+</ul>
+<h2 id="legacy-elementor-tracking-cleanup">Legacy Elementor tracking cleanup</h2>
+<p>The old Elementor form triggers should be paused at go-live, not before, and deleted only after 30 days of clean data.</p>
+<ul>
+<li class="task"><input type="checkbox">List every tag using Elementor form triggers (form submit listeners, <code>elementor/popup</code> form events, thank-you page triggers).</li>
+<li class="task"><input type="checkbox">Pause those tags and triggers in the same GTM version that adds the new setup.</li>
+<li class="task"><input type="checkbox">Check that no Elementor forms remain on the site (e.g. newsletter or contact page). If some remain, keep their tracking.</li>
+<li class="task"><input type="checkbox">Annotate the go-live date in GA4 and Google Ads so reports show the change.</li>
+<li class="task"><input type="checkbox">Delete the paused items after 30 days.</li>
+</ul>
+<h2 id="qa-and-acceptance">QA and acceptance</h2>
+<p>Test on the Salesforce agency's test CloudPage first, then repeat on live pages right after go-live. Use the agreed test email (containing <code>+tracking-test</code>) so test leads are excluded from sales follow-up.</p>
+<p><strong>Test URL:</strong> <code>https://www.vilamouraworld.com/real-estate/the-uncommon/?gclid=TEST123&amp;fbclid=TEST456&amp;utm_source=test&amp;utm_medium=qa&amp;utm_campaign=sfmc_tracking</code></p>
+<ul>
+<li class="task"><input type="checkbox">GTM Preview: the iframe <code>src</code> contains the test parameters and <code>page_url</code>.</li>
+<li class="task"><input type="checkbox">GTM Preview: one <code>sfmc_form_submit</code> event per submission, with <code>form_source</code>, <code>lead_id</code> and a 64-character <code>user_email_sha256</code>.</li>
+<li class="task"><input type="checkbox">No event on failed validation or on closing the popup.</li>
+<li class="task"><input type="checkbox">GA4 DebugView shows <code>generate_lead</code> with its parameters.</li>
+<li class="task"><input type="checkbox">Google Ads Tag Assistant shows the conversion with transaction ID and user-provided data.</li>
+<li class="task"><input type="checkbox">Meta Events Manager "Test events" shows <code>Lead</code> with event ID and matched <code>em</code>.</li>
+<li class="task"><input type="checkbox">Salesforce Lead for the test submission holds the test <code>gclid</code>, <code>fbclid</code> and UTMs.</li>
+<li class="task"><input type="checkbox">Repeat on the PT page, one other property popup, mobile, and Safari/iOS.</li>
+<li class="task"><input type="checkbox">With consent declined, no ad tags fire.</li>
+</ul>
+<p><strong>Multi-page journey test</strong></p>
+<ul>
+<li class="task"><input type="checkbox">Land on <code>https://www.vilamouraworld.com/real-estate/?gclid=TEST789&amp;utm_source=test&amp;utm_campaign=hub_journey</code>, click through to The Uncommon, submit: the Lead holds <code>TEST789</code>, the UTMs, <code>landing_page</code> = <code>/real-estate/</code> and <code>page_url</code> = <code>/real-estate/the-uncommon/</code>.</li>
+<li class="task"><input type="checkbox">Close the browser, return directly to The Uncommon, submit again: the same stored values are sent.</li>
+<li class="task"><input type="checkbox">Accept cookies only on the second page: confirm whether <code>gclid</code> still reaches the Lead (URL passthrough check).</li>
+</ul>
+<p><strong>Acceptance criteria</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lead counts</td>
+<td>GA4 <code>generate_lead</code> within ±5% of SFMC leads over the first 7 days (consent gaps aside)</td>
+</tr>
+<tr>
+<td>Google Ads</td>
+<td>Conversion action shows "Recording conversions" and enhanced conversions active within 72 hours</td>
+</tr>
+<tr>
+<td>Meta</td>
+<td><code>Lead</code> events received, Event Match Quality visible, no duplicates</td>
+</tr>
+<tr>
+<td>Attribution</td>
+<td>Paid leads in Salesforce carry click IDs or UTMs</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="reporting-next-steps-and-open-questions">Reporting, next steps and open questions</h2>
+<p>Reports should show a break in form conversions from the old Elementor action to the new SFMC action on the go-live date. Use <code>form_source</code> to report leads per property.</p>
+<p><strong>Recommended next steps once live</strong></p>
+<ul>
+<li><strong>Offline conversions:</strong> import qualified leads and sales from Salesforce into Google Ads (via GCLID) and Meta (Conversions API), so bidding optimises for lead quality, not just volume.</li>
+<li><strong>Meta Conversions API:</strong> send <code>Lead</code> server-side from Salesforce with the same <code>event_id</code> (= <code>lead_id</code>) for deduplication.</li>
+<li><strong>Form interaction data:</strong> optionally ask the Salesforce agency for a second message on first field focus (<code>sfmc_form_start</code>) to measure form abandonment.</li>
+</ul>
+<p><strong>Open questions</strong></p>
+<ul>
+<li class="task"><input type="checkbox" checked>Consent tool: CookieYes is active and installed. Consent mapping is above.</li>
+<li class="task"><input type="checkbox" checked>Meta pixel: loaded via GTM. Use tag sequencing for the Lead tag.</li>
+<li class="task"><input type="checkbox">LinkedIn: confirm whether campaigns will run. If yes, add the Insight Tag base (if missing) and a conversion ID for "Lead – SFMC form".</li>
+<li class="task"><input type="checkbox">Meta pixel ID to use in the Lead tag.</li>
+<li class="task"><input type="checkbox">Agreed go-live date with the Salesforce agency.</li>
+</ul><footer>Prepared by Codedesign. Questions go to the agency GTM &amp; tracking manager.</footer></article></div><script>document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';b.onclick=function(){var t=p.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}).catch(function(){b.textContent='Select & copy'})};p.appendChild(b)});</script></body></html>

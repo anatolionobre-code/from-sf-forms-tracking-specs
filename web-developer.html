@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Web Developer Spec – Vilamoura form tracking</title>
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d1d1b;--muted:#6b6a65;--line:#e3e1db;--band:#efede8;--code:#f2f0eb;--accent:#0b6bcb;--accent-soft:#e6f0fb}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe7;--muted:#a3a19b;--line:#33322f;--band:#24241f;--code:#262622;--accent-soft:#1c2a3a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+.top{border-bottom:1px solid var(--line);background:var(--card)}
+.top .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+.nav a{font-size:14px;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px}
+.nav a.on{color:var(--ink);background:var(--band);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}.toc{position:static!important}}
+.toc{position:sticky;top:20px;align-self:start;font-size:14px}
+.toc b{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+.toc a:hover{color:var(--ink);border-color:var(--accent)}
+.role{display:inline-block;font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+h1{font-size:34px;line-height:1.2;margin:12px 0 6px;letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:14px;margin-bottom:28px}
+article{min-width:0}
+article h2{font-size:23px;margin:44px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+article h3{font-size:18px;margin:30px 0 8px}
+article p,article li{max-width:76ch}
+code{font:13.5px/1.5 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;max-width:100%}
+pre code{background:none;padding:0;overflow-wrap:normal;white-space:pre}
+.copy{position:absolute;top:8px;right:8px;font:12px system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--band);font-weight:600}
+li.task{list-style:none;margin-left:-1.3em}
+li.task input{margin-right:8px;accent-color:var(--accent);transform:translateY(1px)}
+.flow{margin:20px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.flow svg{width:100%;height:auto;display:block}.flow figcaption{color:var(--muted);font-size:13.5px;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:24px 0}
+.card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:18px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--c)}.card .r{font-size:12.5px;font-weight:600;color:var(--c)}.card h3{margin:6px 0 6px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:14.5px}
+.home{max-width:980px;margin:0 auto;padding:36px 16px 80px}
+footer{color:var(--muted);font-size:13px;margin-top:48px}
+:root{--accent:#2f7d4f;--accent-soft:color-mix(in srgb,#2f7d4f 13%,var(--card))}</style></head><body><header class="top"><div class="in"><a class="brand" href="index.html">Vilamoura · Form tracking</a><nav class="nav"><a class="" href="salesforce.html">Salesforce manager</a><a class="on" href="web-developer.html">Web developer</a><a class="" href="gtm-tracking.html">Agency GTM &amp; tracking manager</a></nav></div></header><div class="wrap"><aside class="toc"><b>On this page</b><a href="#context-and-who-does-what">Context and who does what</a><a href="#iframe-embed-standard">Iframe embed standard</a><a href="#site-settings">Site settings</a><a href="#legacy-elementor-forms">Legacy Elementor forms</a><a href="#staging-and-go-live">Staging and go-live</a></aside><article><span class="role">Web developer</span><h1>Web Developer Spec</h1><div class="meta">Vilamoura World · Salesforce form conversion tracking · Updated 22 Oct 2026</div><h2 id="context-and-who-does-what">Context and who does what</h2>
+<p>The website needs a few settings kept stable so that lead conversions from the Salesforce form can be tracked. You don't write any tracking code; that lives in Google Tag Manager.</p>
+<p>The contact forms on vilamouraworld.com are an iframe from Salesforce Marketing Cloud (<code>pub.sfmc-content.com</code>). GTM adds ad click IDs to that iframe's URL and listens for a message the form sends after a successful submit. Both depend on how the iframe is embedded and on the site's redirects and security settings.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsible for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Salesforce manager</td>
+<td>CloudPage form: success message to the parent page, hidden attribution fields, hashed email</td>
+</tr>
+<tr>
+<td><strong>Web developer (you)</strong></td>
+<td>Iframe embeds, redirects, security headers, staging page</td>
+</tr>
+<tr>
+<td>Agency GTM &amp; tracking manager</td>
+<td>GTM tags, GA4, Google Ads, Meta, LinkedIn, QA</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="iframe-embed-standard">Iframe embed standard</h2>
+<p>Every Salesforce form on the site, inline or inside an Elementor popup, should be embedded the same way:</p>
+<pre><code class="language-html">&lt;iframe
+  class=&quot;sfmc-form&quot;
+  src=&quot;https://mch9fcgtf4trpjntqh8v9zrcmbmm.pub.sfmc-content.com/5dzyk2iqbeb?source=vilamouraWorldTheUncommon&quot;
+  title=&quot;Contact form – The Uncommon&quot;
+  width=&quot;100%&quot; height=&quot;700&quot; style=&quot;border:0&quot;&gt;&lt;/iframe&gt;
+</code></pre>
+<p><strong>Rules</strong></p>
+<ul>
+<li>Use the CloudPage URL in a normal <code>src</code> attribute. If a lazy-load plugin rewrites it to <code>data-src</code>, tell the GTM &amp; tracking manager; the script supports it, but it must be consistent.</li>
+<li>Keep a <code>source</code> parameter on every embed, with a unique value per property and language. Agree the values with the Salesforce manager.</li>
+<li>Don't add the iframe through a script that rebuilds it after load (it would drop the parameters GTM adds).</li>
+<li>Don't add <code>sandbox</code> to the iframe; it would block the success message.</li>
+<li>Use the same embed on the English and <code>/pt-pt/</code> pages.</li>
+</ul>
+<p><strong>Inventory to send to the GTM &amp; tracking manager</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Page or popup</th>
+<th>Popup ID (if Elementor popup)</th>
+<th><code>source</code> value</th>
+<th>Language</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/real-estate/the-uncommon/</td>
+<td></td>
+<td>vilamouraWorldTheUncommon</td>
+<td>EN</td>
+</tr>
+<tr>
+<td>/real-estate/terracota/</td>
+<td></td>
+<td>vilamouraWorldterracota</td>
+<td>EN</td>
+</tr>
+<tr>
+<td>(every other page and popup with the form)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="site-settings">Site settings</h2>
+<ul>
+<li class="task"><input type="checkbox"><strong>GTM on every page.</strong> Container <code>GTM-MHW35BK</code> loads on all pages, EN and <code>/pt-pt/</code>, including the <code>/real-estate/</code> hub and every property page, in the <code>&lt;head&gt;</code> and the <code>&lt;noscript&gt;</code> after <code>&lt;body&gt;</code>.</li>
+<li class="task"><input type="checkbox"><strong>One origin.</strong> All traffic ends on <code>https://www.vilamouraworld.com</code>: <code>http://</code> and the non-<code>www</code> domain redirect there with a single 301. The tracking stores data per exact domain, so a visit split across <code>www</code> and non-<code>www</code> loses it.</li>
+<li class="task"><input type="checkbox"><strong>Ad parameters reach the page once.</strong> GTM saves <code>gclid</code>, <code>fbclid</code>, UTMs and the other ad parameters to localStorage on the first page a visitor lands on, keeps them for 30 days (unless a newer ad visit replaces them) and adds them to every Salesforce iframe on every later page. You don't need to pass parameters between pages. The only requirement is that the landing URL still has them when the page loads: a server redirect (http→https, non-www→www, trailing slash, WPML language, old URLs) runs before any script, so if it drops the query string there is nothing to save. Test: open <code>http://vilamouraworld.com/real-estate?gclid=TEST&amp;utm_source=test</code> and confirm the final URL still has both.</li>
+<li class="task"><input type="checkbox"><strong>Security headers.</strong> If the site sends a <code>Content-Security-Policy</code>, it must allow <code>frame-src https://*.sfmc-content.com</code> and the Google, Meta and LinkedIn tag domains. No <code>X-Frame-Options</code> change is needed (that only affects the CloudPage side).</li>
+<li class="task"><input type="checkbox"><strong>jQuery and Elementor popups.</strong> Keep jQuery loading on pages with form popups (Elementor popups depend on it). Don't delay or defer jQuery with an optimisation plugin on those pages.</li>
+<li class="task"><input type="checkbox"><strong>Caching and optimisation.</strong> Page caching is fine. Exclude GTM and the CookieYes script from "delay JavaScript" / "load on interaction" settings, or conversions on fast submits will be missed.</li>
+</ul>
+<h2 id="legacy-elementor-forms">Legacy Elementor forms</h2>
+<p>The old Elementor forms were replaced by the Salesforce iframe. GTM still has triggers for them, which will be paused at go-live.</p>
+<ul>
+<li class="task"><input type="checkbox">List any Elementor forms still live on the site (newsletter, contact page, job offers, other popups) and send the list to the GTM &amp; tracking manager, so their tracking is kept.</li>
+<li class="task"><input type="checkbox">Don't remove an Elementor form and swap in the iframe on a page without telling the GTM &amp; tracking manager first.</li>
+</ul>
+<h2 id="staging-and-go-live">Staging and go-live</h2>
+<p><strong>Sequence</strong></p>
+<ol>
+<li>Send the form inventory and confirm the site settings above.</li>
+<li>When the Salesforce manager shares a test CloudPage URL, embed it on a staging or hidden test page (<code>noindex</code>, GTM loaded) and send the link to the GTM &amp; tracking manager.</li>
+<li>After QA passes, all three roles agree a go-live day. On that day, update any embed URLs the Salesforce manager has changed; the GTM container is published the same day.</li>
+</ol>
+<p><strong>Acceptance checklist</strong></p>
+<ul>
+<li class="task"><input type="checkbox">Every form page and popup uses the embed standard, and the inventory is shared.</li>
+<li class="task"><input type="checkbox"><code>http://vilamouraworld.com/real-estate?gclid=TEST&amp;utm_source=test</code> ends on <code>https://www.vilamouraworld.com/real-estate/</code> with both parameters intact.</li>
+<li class="task"><input type="checkbox">GTM loads on the hub, every property page and the PT pages.</li>
+<li class="task"><input type="checkbox">No Content-Security-Policy errors for <code>sfmc-content.com</code> in the browser console.</li>
+<li class="task"><input type="checkbox">Staging page delivered with the test CloudPage.</li>
+</ul><footer>Prepared by Codedesign. Questions go to the agency GTM &amp; tracking manager.</footer></article></div><script>document.querySelectorAll('pre').forEach(function(p){var b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';b.onclick=function(){var t=p.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}).catch(function(){b.textContent='Select & copy'})};p.appendChild(b)});</script></body></html>
