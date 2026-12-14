@@ -41,7 +41,7 @@ li.task input{margin-right:8px;accent-color:var(--accent);transform:translateY(1
 .card:hover{border-color:var(--c)}.card .r{font-size:12.5px;font-weight:600;color:var(--c)}.card h3{margin:6px 0 6px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:14.5px}
 .home{max-width:980px;margin:0 auto;padding:36px 16px 80px}
 footer{color:var(--muted);font-size:13px;margin-top:48px}
-:root{--accent:#0b6bcb;--accent-soft:color-mix(in srgb,#0b6bcb 13%,var(--card))}</style></head><body><header class="top"><div class="in"><a class="brand" href="index.html">Vilamoura · Form tracking</a><nav class="nav"><a class="on" href="salesforce.html">Salesforce manager</a><a class="" href="web-developer.html">Web developer</a><a class="" href="gtm-tracking.html">Agency GTM &amp; tracking manager</a></nav></div></header><div class="wrap"><aside class="toc"><b>On this page</b><a href="#context">Context</a><a href="#scope">Scope</a><a href="#requirement-1-postmessage-on-successful-submit">Requirement 1: postMessage on successful submit</a><a href="#requirement-2-click-ids-and-utms-as-hidden-fields">Requirement 2: click IDs and UTMs as hidden fields</a><a href="#requirement-3-hashed-email">Requirement 3: hashed email</a><a href="#testing-and-acceptance">Testing and acceptance</a><a href="#open-questions-and-next-steps">Open questions and next steps</a></aside><article><span class="role">Salesforce manager</span><h1>Salesforce Manager Spec</h1><div class="meta">Vilamoura World · Salesforce form conversion tracking · Updated 22 Oct 2026</div><h2 id="context">Context</h2>
+:root{--accent:#0b6bcb;--accent-soft:color-mix(in srgb,#0b6bcb 13%,var(--card))}</style></head><body><header class="top"><div class="in"><a class="brand" href="index.html">Vilamoura · Form tracking</a><nav class="nav"><a class="on" href="salesforce.html">Salesforce manager</a><a class="" href="web-developer.html">Web developer</a><a class="" href="gtm-tracking.html">Agency GTM &amp; tracking manager</a></nav></div></header><div class="wrap"><aside class="toc"><b>On this page</b><a href="#context">Context</a><a href="#scope">Scope</a><a href="#requirement-1-postmessage-on-successful-submit">Requirement 1: postMessage on successful submit</a><a href="#requirement-2-click-ids-and-utms-as-hidden-fields">Requirement 2: click IDs and UTMs as hidden fields</a><a href="#requirement-3-hashed-email">Requirement 3: hashed email</a><a href="#adding-a-new-site-sutaya">Adding a new site: Sutaya</a><a href="#testing-and-acceptance">Testing and acceptance</a><a href="#open-questions-and-next-steps">Open questions and next steps</a></aside><article><span class="role">Salesforce manager</span><h1>Salesforce Manager Spec</h1><div class="meta">Vilamoura World · Salesforce form conversion tracking · Updated 14 Dec 2026</div><h2 id="context">Context</h2>
 <p>We need three small additions to the SFMC CloudPage form so that Vilamoura World can measure leads in GA4, Google Ads and Meta again. The form, its fields and the Data Extension logic stay as they are.</p>
 <p>The contact forms on vilamouraworld.com now load as an iframe from the CloudPage (<code>pub.sfmc-content.com</code>). Google Tag Manager on the parent site cannot see inside a cross-domain iframe, so form submissions are no longer tracked as conversions. Ad platforms then optimise without lead data.</p>
 <p>What we need from the Salesforce agency:</p>
@@ -269,6 +269,42 @@ window.parent.postMessage({
 </code></pre>
 <p><strong>Optional:</strong> a hashed phone number (<code>ph</code>) in the same payload further improves matching. It must be in E.164 format without the <code>+</code> before hashing (e.g. <code>351912345678</code>).</p>
 <p>If hashing cannot be delivered in the first release, please ship Requirements 1 and 2 without <code>em</code> and add it later.</p>
+<h2 id="adding-a-new-site-sutaya">Adding a new site: Sutaya (14 Dec 2026)</h2>
+<p>The same CloudPage is now embedded on <code>https://www.sutaya.pt</code> with <code>source=sutaya</code>:</p>
+<p><code>https://mch9fcgtf4trpjntqh8v9zrcmbmm.pub.sfmc-content.com/5dzyk2iqbeb?source=sutaya&amp;page_url=https%3A%2F%2Fwww.sutaya.pt%2F</code></p>
+<p>Leads save, but GTM on sutaya.pt never receives the conversion. GTM, consent and cross-domain settings are not the cause. The CloudPage sends the message only to sites on its allowlist, and Sutaya is not on it.</p>
+<p><strong>Why no message is sent</strong></p>
+<p>The live CloudPage script picks the target origin from a hand-kept list, <code>CONVERSION_TARGETS</code>, matched on the start of the <code>source</code> value. It currently holds only Vilamoura World (<code>vilamoura</code>, <code>elsclubestates</code>) and Monte Rei (<code>monterei</code>). For any other <code>source</code>, <code>conversionTargetOrigin()</code> returns an empty string and, by design, no message goes out. This follows Requirement 1 (exact target origin, never <code>*</code>), so the fix is to add the site, not to loosen the origin.</p>
+<p><strong>Change needed on the CloudPage</strong></p>
+<pre><code class="language-javascript">const CONVERSION_TARGETS = [
+  { prefixes: ["vilamoura", "elsclubestates"], origins: ["https://www.vilamouraworld.com"] },
+  /* Monte Rei (09/12): site e staging da agencia (Jago). */
+  { prefixes: ["monterei"], origins: ["https://www.monte-rei.com", "https://monte-rei.jago-staging.com"] },
+  /* Sutaya (14/12): site em www; dominio sem www so se o site nao redirecionar. */
+  { prefixes: ["sutaya"], origins: ["https://www.sutaya.pt", "https://sutaya.pt"] }
+];
+</code></pre>
+<ul>
+<li>Origins must match exactly. <code>https://www.sutaya.pt</code> and <code>https://sutaya.pt</code> are different origins. List <code>www</code> first, because the script falls back to the first origin when the referrer matches none, and the browser silently drops a message sent to the wrong origin.</li>
+<li>Keep the bare domain only if the site can be served without redirecting to <code>www</code>. Add any staging domain for sutaya.pt to the same array, as for Monte Rei.</li>
+<li>No other change is needed: payload, timing (after the save is confirmed, once per submission) and the hashed <code>em</code> stay as in Requirements 1 and 3.</li>
+</ul>
+<p><strong>On the sutaya.pt side (agency GTM &amp; tracking manager)</strong></p>
+<p>Sutaya has its own GTM container, so the Vilamoura World build does not carry over on its own.</p>
+<ul>
+<li class="task"><input type="checkbox">Copy Tag 1 (SFMC postMessage listener) from the GTM spec unchanged. It accepts any <code>*.sfmc-content.com</code> origin and works for every <code>source</code>.</li>
+<li class="task"><input type="checkbox">Copy the variables and the <code>sfmc_form_submit</code> trigger.</li>
+<li class="task"><input type="checkbox">Build the GA4, Google Ads and Meta tags with <strong>Sutaya&rsquo;s</strong> measurement ID, conversion ID and label, and Pixel ID, not Vilamoura World&rsquo;s.</li>
+<li class="task"><input type="checkbox">Confirm the site adds click IDs and UTMs to the iframe URL (Requirement 2). The embed above carries only <code>source</code> and <code>page_url</code>.</li>
+</ul>
+<p><strong>Checks after the CloudPage is updated</strong></p>
+<ul>
+<li class="task"><input type="checkbox">On www.sutaya.pt, run <code>window.addEventListener('message', e =&gt; console.log(e.origin, e.data))</code> in the console, submit a test lead and confirm exactly one message from the <code>sfmc-content.com</code> origin, after the thank-you state.</li>
+<li class="task"><input type="checkbox">In GTM Preview, <code>sfmc_form_submit</code> reaches the dataLayer with <code>form_source = sutaya</code>, and each platform tag fires once.</li>
+<li class="task"><input type="checkbox"><code>em</code> is 64 lowercase hex characters and no plain-text email, name or phone is in the message.</li>
+</ul>
+<p><strong>For every future site</strong></p>
+<p>The allowlist breaks the same way each time the embed goes on a new domain (for example Aroeira or Vale Pis&atilde;o). Adding the site&rsquo;s <code>source</code> prefix and exact origins to <code>CONVERSION_TARGETS</code> should be a standard step whenever the CloudPage is embedded somewhere new, done before the site goes live, and confirmed to the agency GTM &amp; tracking manager.</p>
 <h2 id="testing-and-acceptance">Testing and acceptance</h2>
 <p>Please build the changes on a test CloudPage first and send the URL to the agency GTM &amp; tracking manager. The web developer embeds it on a staging page, and the GTM &amp; tracking manager verifies it in GTM Preview before go-live.</p>
 <p><strong>Self-check before handover</strong></p>
